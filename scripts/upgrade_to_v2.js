@@ -1,42 +1,52 @@
 const { ethers, upgrades } = require("hardhat");
+const fs = require("fs");
 
 async function main() {
-  // ✅ NEW CORRECT PROXY FROM YOUR DEPLOYMENT
-  const PROXY_ADDRESS = "0x5D321D3B02D12346d29CE280DCB8bF0E782D2f5B";
+  const deployment = JSON.parse(fs.readFileSync("address-deployment.json", "utf8"));
+  const PROXY_ADDRESS = deployment.shipmentTrackerProxy;
 
-  console.log("==================================");
-  console.log("ShipmentTracker V2 Upgrade");
-  console.log("Proxy:", PROXY_ADDRESS);
-  console.log("==================================");
+  const [signer] = await ethers.getSigners();
+  console.log("Upgrading with wallet:", signer.address);
+  console.log("Proxy address:", PROXY_ADDRESS);
+  console.log("Upgrading ShipmentTracker to V2...");
 
   const ShipmentTrackerV2 = await ethers.getContractFactory("ShipmentTrackerV2");
 
-  // Optional safety: register proxy
-  console.log("Registering proxy...");
-  await upgrades.forceImport(PROXY_ADDRESS, ShipmentTrackerV2);
-
-  console.log("Upgrading...");
   const upgraded = await upgrades.upgradeProxy(PROXY_ADDRESS, ShipmentTrackerV2);
 
-  if (upgraded.deploymentTransaction) {
+  console.log("Waiting for transaction confirmation...");
+
+  if (typeof upgraded.deploymentTransaction === "function") {
     await upgraded.deploymentTransaction().wait();
   } else if (upgraded.deployTransaction) {
     await upgraded.deployTransaction.wait();
   }
 
   const finalAddress =
-    upgraded.getAddress ? await upgraded.getAddress() : upgraded.address;
+    typeof upgraded.getAddress === "function"
+      ? await upgraded.getAddress()
+      : upgraded.address;
 
-  const impl = await upgrades.erc1967.getImplementationAddress(finalAddress);
+  const newImplementationAddress = await upgrades.erc1967.getImplementationAddress(finalAddress);
 
-  console.log("==================================");
-  console.log("✅ UPGRADE SUCCESSFUL");
-  console.log("Proxy:", finalAddress);
-  console.log("Implementation:", impl);
-  console.log("==================================");
+  const updatedDeployment = {
+    ...deployment,
+    contractName: "ShipmentTrackerV2",
+    shipmentTrackerImplementation: newImplementationAddress,
+    upgradeDate: new Date().toISOString(),
+  };
+
+  fs.writeFileSync("address-deployment.json", JSON.stringify(updatedDeployment, null, 2));
+
+  console.log("-----------------------------------------------");
+  console.log("✅ ShipmentTracker successfully upgraded to V2!");
+  console.log("Proxy Address:", finalAddress);
+  console.log("New Implementation Address:", newImplementationAddress);
+  console.log("FILE UPDATED: address-deployment.json");
+  console.log("-----------------------------------------------");
 }
 
 main().catch((error) => {
-  console.error("❌ Upgrade failed:", error);
+  console.error("Upgrade failed:", error);
   process.exitCode = 1;
 });

@@ -1,0 +1,7 @@
+{
+  "network": "sepolia",
+  "shipmentTrackerProxy": "0x22D03aa6C163aCB6098819EE8D73fA10cf954257",
+  "shipmentTrackerImplementation": "0x98184EDfd93138be70734e14D42cDb27330Bc45A",
+  "deploymentDate": "2026-04-26T11:55:26.526Z",
+  "contractName": "ShipmentTracker"
+}

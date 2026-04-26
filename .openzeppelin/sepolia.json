@@ -1,6 +1,16 @@
 {
   "manifestVersion": "3.2",
-  "proxies": [],
+  "admin": {
+    "address": "0xEE349F501142ee6564CF5A2877d3b8F5B7B5aEeF",
+    "txHash": "0x2256498a23169e42cb9835954c6480637795e049594ac156074cdaa7b0b3c617"
+  },
+  "proxies": [
+    {
+      "address": "0x22D03aa6C163aCB6098819EE8D73fA10cf954257",
+      "txHash": "0x56321bae0acc057eba30c316d110e9e2a1b2221c88eaeb911fec8ae0d6b9128a",
+      "kind": "transparent"
+    }
+  ],
   "impls": {
     "00012251fff8f80492ee217c881eae384b771df858a8e16c8092b66aec1bba1d": {
       "address": "0x98184EDfd93138be70734e14D42cDb27330Bc45A",
